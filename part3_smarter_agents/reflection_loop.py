@@ -59,7 +59,7 @@ def scripted_writer():
     """Stand-in for a model: first draft is wrong, second fixes it after feedback."""
     drafts = iter([
         "Northwind sales dipped last week compared with recent weeks, which needs attention.",
-        "Northwind sold 2210 units last week, 30.7% below its prior three-week average.",
+        "Northwind sold 2210 units last week, 30.6% below its prior three-week average.",
     ])
     return lambda task, problems: next(drafts)
 

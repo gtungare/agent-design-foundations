@@ -61,7 +61,7 @@ if __name__ == "__main__":
     samples = [
         "Northwind had a softer week; worth a look.",
         "Northwind sold 2210 units, down 25% on recent weeks.",
-        "Northwind sold 2210 units last week, 30.7% below its prior three-week average.",
+        "Northwind sold 2210 units last week, 30.6% below its prior three-week average.",
         "Northwind sold 2,210 units, roughly 31% under the prior three-week average.",
     ]
     r = best_of_n(lambda i: samples[i], score_summary, n=len(samples))
@@ -71,7 +71,7 @@ if __name__ == "__main__":
         "Northwind had a softer week; worth a look.":
             "Northwind sold 2210 units last week, a softer week.",
         "Northwind sold 2210 units last week, a softer week.":
-            "Northwind sold 2210 units last week, 30.7% below its prior three-week average.",
+            "Northwind sold 2210 units last week, 30.6% below its prior three-week average.",
     }
     r = refine_until_valid(samples[0], lambda a, p: fixes[a], check_summary, max_rounds=3)
     print(f"refine_until_valid -> rounds={r.attempts} score={r.score:.2f} | {r.answer}")

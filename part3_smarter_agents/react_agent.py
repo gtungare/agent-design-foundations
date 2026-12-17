@@ -45,7 +45,7 @@ def scripted_model() -> ScriptedChatModel:
                                            "args": {"retailer": "northwind"}, "id": "call_1"}]),
         AIMessage(content="", tool_calls=[{"name": "SalesSummary", "id": "call_2", "args": {
             "retailer": "northwind", "latest_week_units": 2210,
-            "change_vs_prior_avg_pct": -30.7, "flag": True,
+            "change_vs_prior_avg_pct": -30.6, "flag": True,
             "explanation": "Latest week is about 31% below the prior three-week average."}}]),
     ])
 

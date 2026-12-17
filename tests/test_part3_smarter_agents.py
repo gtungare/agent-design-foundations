@@ -6,7 +6,7 @@ from part3_smarter_agents.reflection_loop import build_reflection_graph, scripte
 from part3_smarter_agents.test_time_compute import best_of_n, rank_with_judge, refine_until_valid
 from part3_smarter_agents.verifiers import check_summary, expected_change_pct, score_summary
 
-GOOD = "Northwind sold 2210 units last week, 30.7% below its prior three-week average."
+GOOD = "Northwind sold 2210 units last week, 30.6% below its prior three-week average."
 
 
 def test_verifier_math():
