@@ -6,6 +6,7 @@ Runnable, tested code for the article series **Data Foundations for AI Agents**.
 |---|---|---|
 | 2 | *Foundations of Agent Design: Why Every Reliable AI Agent Is a State Machine* | [`part2_state_machines/`](part2_state_machines) |
 | 3 | *Making Agents Smarter: Reasoning, Reflection and Test-Time Compute* | [`part3_smarter_agents/`](part3_smarter_agents) |
+| 4 | *From One Agent to Many: The Four Multi-Agent Patterns and the Coordination Tax* | [`part4_multi_agent/`](part4_multi_agent) |
 
 Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtungare/enterprise-agent-skills).
 
@@ -16,13 +17,14 @@ Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtun
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 12 tests, no API key needed
+pytest -q                                           # 26 tests, no API key needed
 ```
 
 ### Why no API key?
 
 - **Part 2** doesn't call a model at all: the agent is a LangGraph state machine of plain Python steps, and the flaky tool is a local function.
 - **Part 3** uses `ScriptedChatModel` (`common/scripted_model.py`), a stand-in that replays pre-written model responses. LangChain's `create_agent` treats it like a real LLM, so the agent loop, tool calls, structured output and call limits all really run.
+- **Part 4** agents are plain functions standing in for model-backed agents, so the coordination logic (routing, negotiation, the board, the quorum) runs exactly as it would with real ones.
 - The sample data is fixed in the code, so the tests can check exact answers.
 
 The scripted model shows how the agent machinery behaves, not how well a real model reasons.
@@ -76,6 +78,24 @@ python -m part2_state_machines.reducers_demo
 python -m part3_smarter_agents.react_agent
 python -m part3_smarter_agents.reflection_loop
 python -m part3_smarter_agents.test_time_compute
+```
+
+### Part 4: multi-agent patterns
+
+| File | Shows |
+|---|---|
+| `hierarchical.py` | A supervisor delegating to retrieval, planning, execution, validation and compliance agents, with a retry budget and escalation |
+| `peer_to_peer.py` | Three peers (cost, speed, robustness) negotiating a pipeline design, with reservation values and a consolidation checkpoint |
+| `blackboard.py` | Agents posting to shared memory while a controller picks the next agent and owns termination |
+| `swarm.py` | Parallel scouts via LangGraph `Send`, redundant coverage, and a quorum consolidator that filters a noisy scout |
+| `coordination_tax.py` | Message counts per pattern and how unchecked hand-offs amplify errors |
+
+```bash
+python -m part4_multi_agent.hierarchical
+python -m part4_multi_agent.peer_to_peer
+python -m part4_multi_agent.blackboard
+python -m part4_multi_agent.swarm
+python -m part4_multi_agent.coordination_tax
 ```
 
 ## Design principles
