@@ -9,6 +9,8 @@ Runnable, tested code for the article series **Data Foundations for AI Agents**.
 
 Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtungare/enterprise-agent-skills).
 
+> **No API key needed.** Every example runs offline with a scripted stand-in model, so you can clone and run it right away, at no cost, with the same results every time. Set `AGENT_MODEL` to use a real model instead (see below).
+
 ## Quick start
 
 ```bash
@@ -17,13 +19,35 @@ pip install -r requirements.txt
 pytest -q                                           # 12 tests, no API key needed
 ```
 
-Every example runs offline with a scripted stand-in model, so results are repeatable.
-To use a real model, install its provider package, set its API key, and set `AGENT_MODEL`:
+### Why no API key?
+
+- **Part 2** doesn't call a model at all: the agent is a LangGraph state machine of plain Python steps, and the flaky tool is a local function.
+- **Part 3** uses `ScriptedChatModel` (`common/scripted_model.py`), a stand-in that replays pre-written model responses. LangChain's `create_agent` treats it like a real LLM, so the agent loop, tool calls, structured output and call limits all really run.
+- The sample data is fixed in the code, so the tests can check exact answers.
+
+The scripted model shows how the agent machinery behaves, not how well a real model reasons.
+
+### Using a real model (optional)
+
+Install the provider package, set its API key, and set `AGENT_MODEL` (format `provider:model-name`):
 
 ```bash
 pip install langchain-anthropic        # or langchain-openai, etc.
+export ANTHROPIC_API_KEY="your-key"    # or OPENAI_API_KEY
 export AGENT_MODEL="anthropic:<model-name>"
+python -m part3_smarter_agents.react_agent
 ```
+
+On Windows PowerShell:
+
+```powershell
+python -m pip install langchain-anthropic
+$env:ANTHROPIC_API_KEY = "your-key"
+$env:AGENT_MODEL = "anthropic:<model-name>"
+python -m part3_smarter_agents.react_agent
+```
+
+Never commit an API key. Setting it in the terminal keeps it out of git.
 
 ## What's inside
 
