@@ -7,6 +7,7 @@ Runnable, tested code for the article series **Data Foundations for AI Agents**.
 | 2 | *Foundations of Agent Design: Why Every Reliable AI Agent Is a State Machine* | [`part2_state_machines/`](part2_state_machines) |
 | 3 | *Making Agents Smarter: Reasoning, Reflection and Test-Time Compute* | [`part3_smarter_agents/`](part3_smarter_agents) |
 | 4 | *From One Agent to Many: The Four Multi-Agent Patterns and the Coordination Tax* | [`part4_multi_agent/`](part4_multi_agent) |
+| 5 | *Agent Memory: How to Build an Agent That Remembers a Million Conversations* | [`part5_memory/`](part5_memory) |
 
 Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtungare/enterprise-agent-skills).
 
@@ -17,7 +18,7 @@ Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtun
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 26 tests, no API key needed
+pytest -q                                           # 57 tests, no API key needed
 ```
 
 ### Why no API key?
@@ -25,6 +26,7 @@ pytest -q                                           # 26 tests, no API key neede
 - **Part 2** doesn't call a model at all: the agent is a LangGraph state machine of plain Python steps, and the flaky tool is a local function.
 - **Part 3** uses `ScriptedChatModel` (`common/scripted_model.py`), a stand-in that replays pre-written model responses. LangChain's `create_agent` treats it like a real LLM, so the agent loop, tool calls, structured output and call limits all really run.
 - **Part 4** agents are plain functions standing in for model-backed agents, so the coordination logic (routing, negotiation, the board, the quorum) runs exactly as it would with real ones.
+- **Part 5** uses a deterministic hashing embedder and a rule-based memory writer as stand-ins for an embedding model and an LLM extraction call, so the whole memory pipeline runs offline.
 - The sample data is fixed in the code, so the tests can check exact answers.
 
 The scripted model shows how the agent machinery behaves, not how well a real model reasons.
@@ -96,6 +98,30 @@ python -m part4_multi_agent.peer_to_peer
 python -m part4_multi_agent.blackboard
 python -m part4_multi_agent.swarm
 python -m part4_multi_agent.coordination_tax
+```
+
+### Part 5: agent memory
+
+| File | Shows |
+|---|---|
+| `records.py` | A memory record with a namespace, provenance and a validity window |
+| `writer.py` | The memory writer: what becomes memory (semantic, episodic, procedural, preference) and what stays archive-only |
+| `consolidation.py` | Reinforcing repeated facts and superseding changed ones without deleting history |
+| `store.py` | Long-term memory plus the full archive, with authorization checked before any read |
+| `retrieval.py` | Intent-aware hybrid scoring (semantic, recency, importance, entity, temporal) and the orchestrator |
+| `context.py` | Token-budgeted context assembly and budget-based working memory |
+| `episodes.py` | Conversation-aware segmentation into topic episodes, with per-episode summaries |
+| `workflows.py` | Procedural memory learned from successful trajectories, reused and composed on new tasks; lessons from failed runs |
+| `memgpt_tools.py` | Self-managed memory: working-context append/replace, recall and archival search with pagination, queue eviction with a memory-pressure alert |
+| `evaluation.py` | A verifiable memory eval: LongMemEval-style abilities plus over-personalization, isolation and poisoning checks |
+| `fs_store.py` | A filesystem memory backend: procedural, semantic and episodic memory as files, searched with grep |
+| `demo.py` | Nine months of synthetic Project X history, five query types and a blocked cross-user read |
+
+```bash
+python -m part5_memory.demo
+python -m part5_memory.workflows
+python -m part5_memory.memgpt_tools
+python -m part5_memory.evaluation
 ```
 
 ## Design principles
