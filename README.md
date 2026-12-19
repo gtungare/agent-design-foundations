@@ -18,7 +18,7 @@ Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtun
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 57 tests, no API key needed
+pytest -q                                           # 60 tests, no API key needed
 ```
 
 ### Why no API key?

@@ -283,3 +283,13 @@ def test_memory_eval_harness_passes_every_case():
     results = run_eval()
     failed = [c.query for rows in results.values() for c, ok in rows if not ok]
     assert failed == [] and set(results) >= {"abstention", "over-personalization", "poisoning"}
+
+
+@pytest.mark.parametrize("query, value", [
+    ("What auth provider does Project X use?", "Okta"),
+    ("What databases does Project X use?", "DynamoDB"),
+    ("What database engine does Project X use?", "DynamoDB"),
+])
+def test_abstention_does_not_fire_on_reworded_attributes(query, value):
+    _, hits, _ = retrieve(build_store(), alice(), ALICE, query, NOW)
+    assert hits and hits[0].record.value == value

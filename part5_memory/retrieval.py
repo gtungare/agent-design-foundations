@@ -100,9 +100,19 @@ MIN_RELEVANCE = 0.15   # below this, a memory has nothing to do with the query
 
 
 def covers(r: MemoryRecord, attribute: str) -> bool:
-    """Does this memory say anything about the attribute asked for?"""
-    slot = SLOT_WORDS.get(attribute)
-    return bool((slot and r.slot and r.slot.endswith("/" + slot)) or attribute in r.content.lower())
+    """Does this memory say anything about the attribute asked for?
+
+    Any word of the attribute counts ("auth provider", "database engine"), and a
+    plural matches its singular ("databases"). A word matches if it names the
+    memory's slot or appears in the memory's text.
+    """
+    content = set(re.findall(r"[a-z0-9]+", r.content.lower()))
+    for word in attribute.split():
+        for w in {word, word[:-1] if word.endswith("s") else word}:
+            slot = SLOT_WORDS.get(w)
+            if (slot and r.slot and r.slot.endswith("/" + slot)) or w in content:
+                return True
+    return False
 
 
 def relevance(r: MemoryRecord, query: str) -> float:
