@@ -8,6 +8,7 @@ Runnable, tested code for the article series **Data Foundations for AI Agents**.
 | 3 | *Making Agents Smarter: Reasoning, Reflection and Test-Time Compute* | [`part3_smarter_agents/`](part3_smarter_agents) |
 | 4 | *From One Agent to Many: The Four Multi-Agent Patterns and the Coordination Tax* | [`part4_multi_agent/`](part4_multi_agent) |
 | 5 | *Agent Memory: How to Build an Agent That Remembers a Million Conversations* | [`part5_memory/`](part5_memory) |
+| 6 | *Decision Models: When Your Agent Should Choose, Not Write* | [`part6_decision_models/`](part6_decision_models) |
 
 Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtungare/enterprise-agent-skills).
 
@@ -18,7 +19,7 @@ Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtun
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 60 tests, no API key needed
+pytest -q                                           # 77 tests, no API key needed
 ```
 
 ### Why no API key?
@@ -27,6 +28,7 @@ pytest -q                                           # 60 tests, no API key neede
 - **Part 3** uses `ScriptedChatModel` (`common/scripted_model.py`), a stand-in that replays pre-written model responses. LangChain's `create_agent` treats it like a real LLM, so the agent loop, tool calls, structured output and call limits all really run.
 - **Part 4** agents are plain functions standing in for model-backed agents, so the coordination logic (routing, negotiation, the board, the quorum) runs exactly as it would with real ones.
 - **Part 5** uses a deterministic hashing embedder and a rule-based memory writer as stand-ins for an embedding model and an LLM extraction call, so the whole memory pipeline runs offline.
+- **Part 6** uses a keyword-based stand-in decision model, deliberately overconfident, so calibration, thresholds and conformal sets can be shown with exact, repeatable numbers.
 - The sample data is fixed in the code, so the tests can check exact answers.
 
 The scripted model shows how the agent machinery behaves, not how well a real model reasons.
@@ -122,6 +124,24 @@ python -m part5_memory.demo
 python -m part5_memory.workflows
 python -m part5_memory.memgpt_tools
 python -m part5_memory.evaluation
+```
+
+### Part 6: decision models
+
+| File | Shows |
+|---|---|
+| `api.py` | A provider-neutral decision-model interface: typed questions (Noul, Choice, Score), a probability per answer, the threshold gate, the request shape |
+| `stand_in.py` | An offline stand-in decision model with an adjustable temperature |
+| `data.py` | Labeled guardrail and routing cases, hard ones included, with a fixed calibration/test split |
+| `calibration.py` | ECE, Brier score, temperature scaling, threshold selection and split conformal prediction |
+| `jobs.py` | The four jobs: routing, guardrail, judging and next action (with a `none_of_these` way out) |
+| `agent_gate.py` | A LangGraph coding agent whose tool calls pass through a decision-model guardrail |
+| `compounding.py` | Task success over runs of decisions, with and without the gate |
+| `evaluation.py` | The harness: accuracy, calibration, coverage at an error budget, conformal coverage, compounding |
+
+```bash
+python -m part6_decision_models.demo
+python -m part6_decision_models.evaluation
 ```
 
 ## Design principles
