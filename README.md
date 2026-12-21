@@ -20,10 +20,10 @@ Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtun
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                           # 77 tests, no API key needed
+pytest -q                                           # 77 tests (Parts 2-6), no API key needed
 ```
 
-Part 7 also needs PyTorch: `pip install -r part7_mistral_from_scratch/requirements.txt`. Without it, its tests are skipped and the rest still run.
+Part 7 also needs PyTorch: `pip install -r part7_mistral_from_scratch/requirements.txt` (51 more tests). Without it, its tests are skipped and the rest still run.
 
 ### Why no API key?
 
@@ -149,7 +149,12 @@ python -m part6_decision_models.evaluation
 
 ### Part 7: Mistral 7B from scratch
 
-The Mistral 7B architecture (Jiang et al., [arXiv:2310.06825](https://arxiv.org/abs/2310.06825)) rebuilt in plain PyTorch, one building block per step, each with its own tests and a runnable demo. See [`part7_mistral_from_scratch/README.md`](part7_mistral_from_scratch/README.md).
+The Mistral 7B architecture (Jiang et al., [arXiv:2310.06825](https://arxiv.org/abs/2310.06825)) rebuilt in plain PyTorch, one building block per step, each with its own tests and a runnable demo. A tiny version trains on a laptop CPU in under two minutes, and the same code is built to load the real 7B weights (Step 9). See [`part7_mistral_from_scratch/README.md`](part7_mistral_from_scratch/README.md).
+
+```bash
+python -m part7_mistral_from_scratch.step07_train          # train the tiny model
+python -m part7_mistral_from_scratch.step08_rolling_cache  # sliding window + rolling cache
+```
 
 ## Design principles
 

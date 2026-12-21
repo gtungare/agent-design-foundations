@@ -5,6 +5,7 @@ Jiang et al., "Mistral 7B", arXiv:2310.06825 (2023).
 """
 
 from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass
@@ -15,7 +16,7 @@ class ModelArgs:
     hidden_dim: int     # inner width of the feed-forward layer
     n_heads: int        # query heads per layer
     n_kv_heads: int     # key/value heads per layer (fewer than n_heads = GQA)
-    window_size: int    # sliding-window size W: how far back a token may look
+    window_size: Optional[int]  # sliding-window size W: a token sees itself + W-1 before it. None = no window
     context_len: int    # longest sequence the model was trained on
     vocab_size: int     # how many distinct token IDs exist
     norm_eps: float = 1e-5        # small number that keeps RMSNorm from dividing by 0
@@ -25,6 +26,7 @@ class ModelArgs:
         # Query heads are split evenly into groups, one group per KV head.
         assert self.n_heads % self.n_kv_heads == 0, "n_heads must be a multiple of n_kv_heads"
         assert self.head_dim % 2 == 0, "RoPE rotates pairs of numbers, so head_dim must be even"
+        assert self.window_size is None or self.window_size >= 1, "window_size must be at least 1"
 
 
 def mistral_7b() -> ModelArgs:
