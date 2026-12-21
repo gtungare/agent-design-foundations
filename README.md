@@ -9,6 +9,7 @@ Runnable, tested code for the article series **Data Foundations for AI Agents**.
 | 4 | *From One Agent to Many: The Four Multi-Agent Patterns and the Coordination Tax* | [`part4_multi_agent/`](part4_multi_agent) |
 | 5 | *Agent Memory: How to Build an Agent That Remembers a Million Conversations* | [`part5_memory/`](part5_memory) |
 | 6 | *Decision Models: When Your Agent Should Choose, Not Write* | [`part6_decision_models/`](part6_decision_models) |
+| 7 | *Mistral 7B from Scratch* (in progress) | [`part7_mistral_from_scratch/`](part7_mistral_from_scratch) |
 
 Part 1 (agent skills) lives in [enterprise-agent-skills](https://github.com/gtungare/enterprise-agent-skills).
 
@@ -21,6 +22,8 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 pytest -q                                           # 77 tests, no API key needed
 ```
+
+Part 7 also needs PyTorch: `pip install -r part7_mistral_from_scratch/requirements.txt`. Without it, its tests are skipped and the rest still run.
 
 ### Why no API key?
 
@@ -143,6 +146,10 @@ python -m part5_memory.evaluation
 python -m part6_decision_models.demo
 python -m part6_decision_models.evaluation
 ```
+
+### Part 7: Mistral 7B from scratch
+
+The Mistral 7B architecture (Jiang et al., [arXiv:2310.06825](https://arxiv.org/abs/2310.06825)) rebuilt in plain PyTorch, one building block per step, each with its own tests and a runnable demo. See [`part7_mistral_from_scratch/README.md`](part7_mistral_from_scratch/README.md).
 
 ## Design principles
 
