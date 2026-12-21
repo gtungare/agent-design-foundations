@@ -12,7 +12,7 @@ From the repo root, with your `.venv` active:
 
 ```bash
 pip install -r part7_mistral_from_scratch/requirements.txt
-pytest -q tests/test_part7_*.py          # 51 tests, about 30 seconds
+pytest -q tests -k part7                 # 51 tests, about 30 seconds (works on Windows too)
 ```
 
 Step 9 (optional, real weights) needs extras: `pip install -r part7_mistral_from_scratch/requirements-real.txt`.
