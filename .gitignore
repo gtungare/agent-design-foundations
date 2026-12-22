@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 part7_mistral_from_scratch/checkpoints/
 weights/
+hf_build/

@@ -23,7 +23,7 @@ pip install -r requirements.txt
 pytest -q                                           # 77 tests (Parts 2-6), no API key needed
 ```
 
-Part 7 also needs PyTorch: `pip install -r part7_mistral_from_scratch/requirements.txt` (51 more tests). Without it, its tests are skipped and the rest still run.
+Part 7 also needs PyTorch: `pip install -r part7_mistral_from_scratch/requirements.txt` (55 more tests). Without it, its tests are skipped and the rest still run.
 
 ### Why no API key?
 

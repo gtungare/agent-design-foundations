@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mistral 7B from scratch: in your browser</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --card:#f6f8fa; --accent:#e8590c; --ok:#1a7f37; --bad:#cf222e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --card:#151b23; --accent:#ff8a3d; --ok:#3fb950; --bad:#f85149; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; margin-top: 20px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=number] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  button { width: 100%; margin-top: 14px; padding: 11px; border: 0; border-radius: 8px; font: 600 16px system-ui, sans-serif; cursor: pointer; background: var(--accent); color: #fff; }
+  button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  pre { margin: 0; min-height: 220px; white-space: pre-wrap; font: 15px/1.6 ui-monospace, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  progress { width: 100%; height: 8px; margin-top: 10px; accent-color: var(--accent); }
+  .verdict { margin-top: 12px; font-weight: 600; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .err { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 4px; }
+  footer { margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mistral 7B from scratch, running in your browser</h1>
+  <p>An 820K-parameter model with <strong>Mistral 7B's architecture</strong> (grouped-query attention, sliding-window
+     attention, rolling buffer cache), rebuilt from scratch and trained on a laptop CPU in two minutes. It learned to
+     write short sentences from four word lists. Nothing runs on a server: the model is downloaded once (3 MB) and runs
+     right here, in plain JavaScript.</p>
+  <p>Generate uses Mistral's <strong>rolling buffer cache</strong>, which keeps only the last <span id="w">32</span> tokens.
+     Then <strong>check it</strong>: the same text is written again, recomputing everything at every step. The paper's claim
+     (<a href="https://arxiv.org/abs/2310.06825" target="_blank" rel="noopener">Mistral 7B, Section 2</a>) is that the
+     text comes out identical, with fixed memory.</p>
+
+  <div class="grid">
+    <section class="card">
+      <label for="prompt">Start the text</label>
+      <input id="prompt" type="text" value="the robot" maxlength="200">
+      <div class="muted">It knows: the cat, a small dog, the old farmer, my sister, the robot, a tired student, the baker, our teacher.</div>
+
+      <div class="row"><label for="length">Characters to write</label><span id="lengthV">150</span></div>
+      <input id="length" type="range" min="20" max="300" step="10" value="150">
+
+      <div class="row"><label for="temp">Randomness (temperature)</label><span id="tempV">0.8</span></div>
+      <input id="temp" type="range" min="0" max="1.5" step="0.1" value="0.8">
+      <div class="muted">0 = always the top choice (tends to repeat itself).</div>
+
+      <label for="seed">Seed (same seed, same text)</label>
+      <input id="seed" type="number" value="1" min="0" step="1">
+      <div class="err" id="err"></div>
+
+      <button id="gen" disabled>Loading model…</button>
+      <button id="check" class="secondary" disabled>Check: write it again without the cache</button>
+    </section>
+
+    <section class="card">
+      <pre id="out">The output appears here.</pre>
+      <progress id="prog" value="0" max="1" hidden></progress>
+      <table>
+        <thead><tr><th></th><th>Time</th><th>Memory</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Rolling cache</strong></td><td id="tCache">–</td><td id="mCache">–</td></tr>
+          <tr><td>No cache</td><td id="tNo">–</td><td id="mNo">–</td></tr>
+        </tbody>
+      </table>
+      <div class="verdict" id="verdict"></div>
+    </section>
+  </div>
+
+  <footer class="muted">
+    Code, tests and step-by-step build:
+    <a href="https://github.com/gtungare/agent-design-foundations/tree/main/part7_mistral_from_scratch" target="_blank" rel="noopener">GitHub</a> ·
+    Model: <a href="https://huggingface.co/gtungare/mistral-from-scratch-tiny" target="_blank" rel="noopener">gtungare/mistral-from-scratch-tiny</a> ·
+    Paper: Jiang et al., "Mistral 7B", arXiv:2310.06825 (2023). Not Mistral AI's weights.
+  </footer>
+</main>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const worker = new Worker("worker.js", { type: "module" });
+  const enc = (s) => Array.from(new TextEncoder().encode(s));
+  const dec = (ids) => new TextDecoder().decode(new Uint8Array(ids));
+  let W = 32, last = null, busy = false;
+
+  for (const [id, v] of [["length", "lengthV"], ["temp", "tempV"]]) $(id).oninput = () => ($(v).textContent = $(id).value);
+  $("prompt").oninput = $("seed").oninput = () => ($("err").textContent = "");
+
+  function settings() {
+    const prompt = $("prompt").value.trim().toLowerCase();
+    const seed = Number($("seed").value);
+    if (!Number.isInteger(seed) || seed < 0) { $("err").textContent = "Enter a whole number of 0 or more for the seed."; return null; }
+    return { prompt: prompt ? enc(prompt) : enc("\n"), length: Number($("length").value), temperature: Number($("temp").value), seed };
+  }
+
+  function show(ids, prompt) {
+    let text = dec(prompt.concat(ids));
+    const lines = text.split("\n");
+    if (!text.endsWith("\n") && lines.length > 1) lines.pop();   // drop a sentence cut off mid-way
+    $("out").textContent = lines.join("\n").trim();
+  }
+
+  function setBusy(b) { busy = b; $("gen").disabled = b; $("check").disabled = b || !last; }
+
+  $("gen").onclick = () => {
+    const s = settings(); if (!s || busy) return;
+    last = { ...s }; setBusy(true);
+    $("tNo").textContent = $("mNo").textContent = "–"; $("verdict").textContent = "";
+    worker.postMessage({ ...s, useCache: true });
+  };
+
+  $("check").onclick = () => {
+    if (!last || busy) return;
+    setBusy(true); $("prog").hidden = false; $("prog").value = 0;
+    $("verdict").textContent = "Writing it again without the cache… (much slower: that's the point)";
+    worker.postMessage({ ...last, useCache: false });
+  };
+
+  worker.onmessage = ({ data }) => {
+    if (data.type === "ready") {
+      W = data.window; $("w").textContent = W;
+      $("gen").textContent = "Generate"; setBusy(false);
+    } else if (data.type === "error") {
+      $("gen").textContent = "Could not load the model"; $("err").textContent = data.message;
+    } else if (data.type === "progress") {
+      $("prog").value = data.n / data.total;
+    } else if (data.type === "done" && data.useCache) {
+      last.ids = data.ids; last.ms = data.ms;
+      show(data.ids, last.prompt);
+      $("tCache").textContent = (data.ms / 1000).toFixed(2) + " s";
+      $("mCache").textContent = W + " slots per layer (fixed)";
+      setBusy(false);
+    } else if (data.type === "done") {
+      $("prog").hidden = true;
+      const same = JSON.stringify(data.ids) === JSON.stringify(last.ids);
+      $("tNo").textContent = (data.ms / 1000).toFixed(2) + " s";
+      $("mNo").textContent = "recomputes everything so far each step (up to " + (last.prompt.length + last.length) + " tokens)";
+      $("verdict").innerHTML = same
+        ? `<span class="ok">Same text both ways ✓</span> · the cache was ${(data.ms / last.ms).toFixed(0)}x faster`
+        : `<span class="bad">The two texts differ ✗</span>`;
+      setBusy(false);
+    }
+  };
+</script>
+</body>
+</html>

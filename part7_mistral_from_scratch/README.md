@@ -12,7 +12,7 @@ From the repo root, with your `.venv` active:
 
 ```bash
 pip install -r part7_mistral_from_scratch/requirements.txt
-pytest -q tests -k part7                 # 51 tests, about 30 seconds (works on Windows too)
+pytest -q tests -k part7                 # 55 tests, about 30 seconds (works on Windows too)
 ```
 
 Step 9 (optional, real weights) needs extras: `pip install -r part7_mistral_from_scratch/requirements-real.txt`.
@@ -71,3 +71,25 @@ python -m part7_mistral_from_scratch.step09_real_weights --version v0.1 --downlo
 - `v0.1` is the model the paper describes (window 4,096), in Hugging Face format. The loader renames the layers and converts the query/key layout.
 - `v0.3` is what the reel loads: no window, 32K context, `rope_theta` 1,000,000, in Mistral's own format.
 - Needs about 15 GB of disk and RAM, and runs at a few seconds per token on a laptop CPU.
+
+## Publish to Hugging Face
+
+The `huggingface/` folder publishes the trained tiny model and a free in-browser demo:
+
+| What | Where | Contents |
+|---|---|---|
+| Model repo | `huggingface.co/gtungare/mistral-from-scratch-tiny` | `model.safetensors`, `config.json`, model card |
+| Space (demo) | `huggingface.co/spaces/gtungare/mistral-from-scratch` | A static page: the model runs in the visitor's browser in plain JavaScript (`space/model.js`, a port of the PyTorch code). It writes text with the rolling cache, then checks it against writing without the cache |
+
+The Space is static on purpose: Gradio and Docker Spaces need a paid Hugging Face plan, static ones are free.
+The JavaScript model matches PyTorch to within 0.00001 on every score.
+
+```bash
+pip install -r part7_mistral_from_scratch/requirements-real.txt
+python -m part7_mistral_from_scratch.step07_train                     # if checkpoints/tiny.pt doesn't exist yet
+hf auth login                                                          # token with WRITE access; never commit it
+python -m part7_mistral_from_scratch.huggingface.publish --dry-run     # build hf_build/ only
+python -m part7_mistral_from_scratch.huggingface.publish               # build and upload (--only space / --only model)
+```
+
+To try the page locally: `cd hf_build/space`, run `python -m http.server 8000`, and open http://localhost:8000.
